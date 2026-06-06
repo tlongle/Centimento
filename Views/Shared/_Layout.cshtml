@@ -1,0 +1,50 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootswatch/5.2.3/zephyr/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
+        <div class="container">
+            @Html.ActionLink("Centimental", "Index", "Home", new { area = "" }, new { @class = "navbar-brand fw-bold" })
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor01" aria-controls="navbarColor01" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarColor01">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Categorias"><i class="fa-solid fa-tags me-1"></i> Categorias</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Contas"><i class="fa-solid fa-building-columns me-1"></i> Minhas Contas</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Transacoes"><i class="fa-solid fa-money-bill-transfer me-1"></i> Transações</a>
+                    </li>
+                </ul>
+                @Html.Partial("_LoginPartial")
+            </div>
+        </div>
+    </nav>
+    <div class="container body-content pb-5">
+        <div class="bg-white p-4 rounded shadow-sm">
+            @RenderBody()
+        </div>
+
+        <footer class="text-center mt-4 text-muted">
+            <p><i class="fa-solid fa-wallet"></i> &copy; @DateTime.Now.Year - Desenvolvido para TI3</p>
+        </footer>
+    </div>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+</body>
+</html>
