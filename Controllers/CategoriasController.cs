@@ -4,6 +4,7 @@ using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Net;
+using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
 using Centimento.Models;
@@ -16,19 +17,19 @@ namespace Centimento.Controllers
         private centimento_dbEntities db = new centimento_dbEntities();
 
         // GET: Categorias
-        public ActionResult Index()
+        public async Task<ActionResult> Index()
         {
-            return View(db.Categorias.ToList());
+            return View(await db.Categorias.ToListAsync());
         }
 
         // GET: Categorias/Details/5
-        public ActionResult Details(int? id)
+        public async Task<ActionResult> Details(int? id)
         {
             if (id == null)
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            Categoria categoria = db.Categorias.Find(id);
+            Categoria categoria = await db.Categorias.FindAsync(id);
             if (categoria == null)
             {
                 return HttpNotFound();
@@ -43,16 +44,14 @@ namespace Centimento.Controllers
         }
 
         // POST: Categorias/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to, for 
-        // more details see https://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create([Bind(Include = "Id,Nome,Tipo")] Categoria categoria)
+        public async Task<ActionResult> Create([Bind(Include = "Id,Nome,Tipo")] Categoria categoria)
         {
             if (ModelState.IsValid)
             {
                 db.Categorias.Add(categoria);
-                db.SaveChanges();
+                await db.SaveChangesAsync();
                 return RedirectToAction("Index");
             }
 
@@ -60,13 +59,13 @@ namespace Centimento.Controllers
         }
 
         // GET: Categorias/Edit/5
-        public ActionResult Edit(int? id)
+        public async Task<ActionResult> Edit(int? id)
         {
             if (id == null)
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            Categoria categoria = db.Categorias.Find(id);
+            Categoria categoria = await db.Categorias.FindAsync(id);
             if (categoria == null)
             {
                 return HttpNotFound();
@@ -75,29 +74,27 @@ namespace Centimento.Controllers
         }
 
         // POST: Categorias/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to, for 
-        // more details see https://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit([Bind(Include = "Id,Nome,Tipo")] Categoria categoria)
+        public async Task<ActionResult> Edit([Bind(Include = "Id,Nome,Tipo")] Categoria categoria)
         {
             if (ModelState.IsValid)
             {
                 db.Entry(categoria).State = EntityState.Modified;
-                db.SaveChanges();
+                await db.SaveChangesAsync();
                 return RedirectToAction("Index");
             }
             return View(categoria);
         }
 
         // GET: Categorias/Delete/5
-        public ActionResult Delete(int? id)
+        public async Task<ActionResult> Delete(int? id)
         {
             if (id == null)
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            Categoria categoria = db.Categorias.Find(id);
+            Categoria categoria = await db.Categorias.FindAsync(id);
             if (categoria == null)
             {
                 return HttpNotFound();
@@ -108,11 +105,11 @@ namespace Centimento.Controllers
         // POST: Categorias/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public ActionResult DeleteConfirmed(int id)
+        public async Task<ActionResult> DeleteConfirmed(int id)
         {
-            Categoria categoria = db.Categorias.Find(id);
+            Categoria categoria = await db.Categorias.FindAsync(id);
             db.Categorias.Remove(categoria);
-            db.SaveChanges();
+            await db.SaveChangesAsync();
             return RedirectToAction("Index");
         }
 

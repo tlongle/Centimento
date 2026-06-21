@@ -1,48 +1,52 @@
 ﻿@model Centimento.Models.Categoria
 
 @{
-    ViewBag.Title = "Edit";
+    ViewBag.Title = "Editar Categoria";
 }
 
-<h2>Edit</h2>
-
-
-@using (Html.BeginForm())
-{
-    @Html.AntiForgeryToken()
-    
-    <div class="form-horizontal">
-        <h4>Categoria</h4>
-        <hr />
-        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
-        @Html.HiddenFor(model => model.Id)
-
-        <div class="form-group">
-            @Html.LabelFor(model => model.Nome, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.Nome, new { htmlAttributes = new { @class = "form-control" } })
-                @Html.ValidationMessageFor(model => model.Nome, "", new { @class = "text-danger" })
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow border-0">
+            <div class="card-header bg-warning text-white py-3">
+                <h4 class="card-title mb-0 fw-bold"><i class="fa-solid fa-pen-to-square me-2"></i> Editar Categoria</h4>
             </div>
-        </div>
+            <div class="card-body p-4">
+                @using (Html.BeginForm())
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+                    @Html.HiddenFor(model => model.Id)
 
-        <div class="form-group">
-            @Html.LabelFor(model => model.Tipo, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.Tipo, new { htmlAttributes = new { @class = "form-control" } })
-                @Html.ValidationMessageFor(model => model.Tipo, "", new { @class = "text-danger" })
-            </div>
-        </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.Nome, "Nome da Categoria", htmlAttributes: new { @class = "form-label fw-semibold" })
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-font text-muted"></i></span>
+                            @Html.EditorFor(model => model.Nome, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        @Html.ValidationMessageFor(model => model.Nome, "", new { @class = "text-danger small" })
+                    </div>
 
-        <div class="form-group">
-            <div class="col-md-offset-2 col-md-10">
-                <input type="submit" value="Save" class="btn btn-default" />
+                    <div class="mb-4">
+                        @Html.LabelFor(model => model.Tipo, "Tipo de Fluxo", htmlAttributes: new { @class = "form-label fw-semibold" })
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-arrows-left-right text-muted"></i></span>
+                            @Html.DropDownListFor(model => model.Tipo, new List<SelectListItem>
+                            {
+                                new SelectListItem { Text = "Receita (Entrada)", Value = "Receita" },
+                                new SelectListItem { Text = "Despesa (Saída)", Value = "Despesa" }
+                            }, new { @class = "form-select" })
+                        </div>
+                        @Html.ValidationMessageFor(model => model.Tipo, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <a href="/Categorias" class="btn btn-light"><i class="fa-solid fa-arrow-left me-1"></i> Voltar</a>
+                        <button type="submit" class="btn btn-warning"><i class="fa-solid fa-floppy-disk me-1"></i> Gravar Alterações</button>
+                    </div>
+                }
             </div>
         </div>
     </div>
-}
-
-<div>
-    @Html.ActionLink("Back to List", "Index")
 </div>
 
 @section Scripts {

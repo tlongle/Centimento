@@ -1,0 +1,168 @@
+﻿@model IEnumerable<Centimento.Models.Conta>
+
+@{
+    ViewBag.Title = "Painel Master-Detail";
+}
+
+<div class="row mb-4 mt-3">
+    <div class="col-12">
+        <h2 class="fw-bold"><i class="fa-solid fa-layer-group text-primary me-2"></i>Painel Master-Detail</h2>
+        <p class="text-muted">Selecione uma conta à esquerda para ver e gerir as suas transações em tempo real à direita.</p>
+    </div>
+</div>
+
+<div class="row">
+    <!-- MASTER: Contas -->
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-primary text-white fw-bold py-3">
+                <i class="fa-solid fa-building-columns me-2"></i> Minhas Contas
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.Any())
+                {
+                    <div class="p-4 text-center text-muted">
+                        <i class="fa-solid fa-circle-info fa-2x mb-2 text-warning"></i>
+                        <p class="mb-0">Não tem nenhuma conta criada.</p>
+                        <a href="/Contas/Create" class="btn btn-sm btn-primary mt-2">Criar Conta</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush" id="masterContasGroup">
+                        @foreach (var conta in Model)
+                        {
+                            <button type="button" class="list-group-item list-group-item-action conta-row py-3 px-4 border-0" data-id="@conta.Id">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold text-dark"><i class="fa-solid fa-wallet text-primary me-2"></i> @conta.Nome</span>
+                                    <i class="fa-solid fa-chevron-right text-muted small"></i>
+                                </div>
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="card-footer bg-transparent border-0 p-3">
+                <a href="/Contas/Create" class="btn btn-outline-primary w-100 shadow-sm"><i class="fa-solid fa-plus me-1"></i> Nova Conta</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- DETAIL: Transações da Conta Selecionada -->
+    <div class="col-md-8 mb-4">
+        <div class="card shadow-sm border-0" id="detailsCard" style="display: none;">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+                <span class="fw-bold"><i class="fa-solid fa-list-check me-2 text-info"></i> Transações de: <span id="selectedAccountName" class="text-info fw-bold"></span></span>
+                <a href="#" id="btnAddTransaction" class="btn btn-info btn-sm fw-bold"><i class="fa-solid fa-plus me-1"></i> Nova Transação</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="detailTransacoesTable" class="table table-striped table-bordered w-100">
+                        <thead>
+                            <tr>
+                                <th>Descrição</th>
+                                <th>Categoria</th>
+                                <th>Valor</th>
+                                <th>Data</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 py-5 text-center" id="noAccountSelectedCard">
+            <div class="card-body py-5">
+                <i class="fa-solid fa-hand-pointer fa-3x text-muted mb-3"></i>
+                <h4 class="text-secondary fw-semibold">Nenhuma Conta Selecionada</h4>
+                <p class="text-muted">Por favor, clique numa das suas contas listadas à esquerda para carregar as transações correspondentes.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Datatables CSS & JS dependencies -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            var transacoesTable = null;
+
+            // Handle Row Click on Account
+            $('.conta-row').on('click', function () {
+                var btn = $(this);
+                var contaId = btn.data('id');
+                var contaNome = btn.find('.fw-bold').text().trim();
+
+                // Style Active Row
+                $('.conta-row').removeClass('active');
+                btn.addClass('active');
+
+                // Update detail header and add button href
+                $('#selectedAccountName').text(contaNome);
+                $('#btnAddTransaction').attr('href', '/Transacoes/Create?contaId=' + contaId);
+
+                // Show Details Card, Hide placeholder
+                $('#noAccountSelectedCard').hide();
+                $('#detailsCard').show();
+
+                // Initialize or Reload DataTable
+                if (transacoesTable === null) {
+                    transacoesTable = $('#detailTransacoesTable').DataTable({
+                        "ajax": {
+                            "url": "/Contas/GetTransactionsForAccount?contaId=" + contaId,
+                            "type": "GET",
+                            "datatype": "json"
+                        },
+                        "columns": [
+                            { "data": "Descricao", "autoWidth": true },
+                            { "data": "CategoriaNome", "autoWidth": true },
+                            { 
+                                "data": "Valor", 
+                                "autoWidth": true,
+                                "render": function(data, type, row) {
+                                    var isReceita = row.CategoriaTipo && row.CategoriaTipo.toLowerCase() === 'receita';
+                                    var cleanVal = data.replace('-', '').replace('(', '').replace(')', '').trim();
+                                    if (isReceita) {
+                                        return '<span class="text-success fw-bold">+' + cleanVal + '</span>';
+                                    } else {
+                                        return '<span class="text-danger fw-bold">-' + cleanVal + '</span>';
+                                    }
+                                }
+                            },
+                            { "data": "DataTransacao", "autoWidth": true },
+                            {
+                                "data": "Id",
+                                "render": function(data) {
+                                    return '<div class="btn-group btn-group-sm">' +
+                                           '<a href="/Transacoes/Edit/' + data + '" class="btn btn-warning" title="Editar"><i class="fa-solid fa-pen-to-square"></i></a>' +
+                                           '<a href="/Transacoes/Delete/' + data + '" class="btn btn-danger" title="Eliminar"><i class="fa-solid fa-trash"></i></a>' +
+                                           '</div>';
+                                },
+                                "orderable": false,
+                                "width": "100px"
+                            }
+                        ],
+                        "language": {
+                            "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/pt-PT.json"
+                        },
+                        "responsive": true,
+                        "order": [[3, "desc"]] // Sort by date descending by default
+                    });
+                } else {
+                    transacoesTable.ajax.url("/Contas/GetTransactionsForAccount?contaId=" + contaId).load();
+                }
+            });
+
+            // Automatically select first account if any exist
+            if ($('.conta-row').length > 0) {
+                $('.conta-row').first().click();
+            }
+        });
+    </script>
+}

@@ -1,9 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Net;
+using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
 using Centimento.Models;
@@ -17,19 +18,68 @@ namespace Centimento.Controllers
         private centimento_dbEntities db = new centimento_dbEntities();
 
         // GET: Contas
-        public ActionResult Index()
+        public async Task<ActionResult> Index()
         {
-            return View(db.Contas.ToList());
+            string currentUserId = User.Identity.GetUserId();
+            var contas = await db.Contas.Where(c => c.UserId == currentUserId).ToListAsync();
+            return View(contas);
+        }
+
+        // GET: Contas/MasterDetail
+        public async Task<ActionResult> MasterDetail()
+        {
+            string currentUserId = User.Identity.GetUserId();
+            var contas = await db.Contas.Where(c => c.UserId == currentUserId).ToListAsync();
+            return View(contas);
+        }
+
+        // GET: Contas/GetTransactionsForAccount?contaId=5
+        [HttpGet]
+        public async Task<JsonResult> GetTransactionsForAccount(int contaId)
+        {
+            string currentUserId = User.Identity.GetUserId();
+            
+            // Segurança em primeiro lugar: garante que a conta pertence mesmo a quem está logado!
+            var conta = await db.Contas.FirstOrDefaultAsync(c => c.Id == contaId && c.UserId == currentUserId);
+            if (conta == null)
+            {
+                return Json(new { data = new List<object>() }, JsonRequestBehavior.AllowGet);
+            }
+
+            var transacoes = await db.Transacaos
+                .Where(t => t.ContaId == contaId)
+                .Select(t => new
+                {
+                    t.Id,
+                    t.Descricao,
+                    t.Valor,
+                    t.DataTransacao,
+                    CategoriaNome = t.Categoria.Nome,
+                    CategoriaTipo = t.Categoria.Tipo
+                }).ToListAsync();
+
+            var dataFormatada = transacoes.Select(t => new
+            {
+                t.Id,
+                t.Descricao,
+                t.CategoriaNome,
+                CategoriaTipo = t.CategoriaTipo,
+                // Se for Despesa, negamos o valor para o JS saber que tem de pintar a vermelho
+                Valor = (string.Equals(t.CategoriaTipo, "Despesa", StringComparison.OrdinalIgnoreCase) ? -t.Valor : t.Valor).ToString("C"),
+                DataTransacao = t.DataTransacao.ToString("dd/MM/yyyy")
+            });
+
+            return Json(new { data = dataFormatada }, JsonRequestBehavior.AllowGet);
         }
 
         // GET: Contas/Details/5
-        public ActionResult Details(int? id)
+        public async Task<ActionResult> Details(int? id)
         {
             if (id == null)
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            Conta conta = db.Contas.Find(id);
+            Conta conta = await db.Contas.FindAsync(id);
             if (conta == null)
             {
                 return HttpNotFound();
@@ -47,17 +97,15 @@ namespace Centimento.Controllers
         }
 
         // POST: Contas/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to, for 
-        // more details see https://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create([Bind(Include = "Id,Nome")] Conta conta)
+        public async Task<ActionResult> Create([Bind(Include = "Id,Nome")] Conta conta)
         {
             if (ModelState.IsValid)
             {
                 conta.UserId = User.Identity.GetUserId();
                 db.Contas.Add(conta);
-                db.SaveChanges();
+                await db.SaveChangesAsync();
                 return RedirectToAction("Index");
             }
 
@@ -65,59 +113,71 @@ namespace Centimento.Controllers
         }
 
         // GET: Contas/Edit/5
-        public ActionResult Edit(int? id)
+        public async Task<ActionResult> Edit(int? id)
         {
             if (id == null)
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            Conta conta = db.Contas.Find(id);
+            Conta conta = await db.Contas.FindAsync(id);
             if (conta == null)
             {
                 return HttpNotFound();
             }
+            string currentUserId = User.Identity.GetUserId();
+            if (conta.UserId != currentUserId) return new HttpUnauthorizedResult();
             return View(conta);
         }
 
         // POST: Contas/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to, for 
-        // more details see https://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit([Bind(Include = "Id,Nome,UserId")] Conta conta)
+        public async Task<ActionResult> Edit([Bind(Include = "Id,Nome,UserId")] Conta conta)
         {
+            string currentUserId = User.Identity.GetUserId();
+            if (conta.UserId != currentUserId) return new HttpUnauthorizedResult();
+
             if (ModelState.IsValid)
             {
                 db.Entry(conta).State = EntityState.Modified;
-                db.SaveChanges();
+                await db.SaveChangesAsync();
                 return RedirectToAction("Index");
             }
             return View(conta);
         }
 
         // GET: Contas/Delete/5
-        public ActionResult Delete(int? id)
+        public async Task<ActionResult> Delete(int? id)
         {
             if (id == null)
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            Conta conta = db.Contas.Find(id);
+            Conta conta = await db.Contas.FindAsync(id);
             if (conta == null)
             {
                 return HttpNotFound();
             }
+            string currentUserId = User.Identity.GetUserId();
+            if (conta.UserId != currentUserId) return new HttpUnauthorizedResult();
             return View(conta);
         }
 
         // POST: Contas/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public ActionResult DeleteConfirmed(int id)
+        public async Task<ActionResult> DeleteConfirmed(int id)
         {
-            Conta conta = db.Contas.Find(id);
+            Conta conta = await db.Contas.FindAsync(id);
+            if (conta == null)
+            {
+                return HttpNotFound();
+            }
+            string currentUserId = User.Identity.GetUserId();
+            if (conta.UserId != currentUserId) return new HttpUnauthorizedResult();
+
             db.Contas.Remove(conta);
-            db.SaveChanges();
+            await db.SaveChangesAsync();
             return RedirectToAction("Index");
         }
 

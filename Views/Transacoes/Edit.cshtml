@@ -1,72 +1,76 @@
 ﻿@model Centimento.Models.Transacao
 
 @{
-    ViewBag.Title = "Edit";
+    ViewBag.Title = "Editar Transação";
 }
 
-<h2>Edit</h2>
-
-
-@using (Html.BeginForm())
-{
-    @Html.AntiForgeryToken()
-    
-    <div class="form-horizontal">
-        <h4>Transacao</h4>
-        <hr />
-        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
-        @Html.HiddenFor(model => model.Id)
-
-        <div class="form-group">
-            @Html.LabelFor(model => model.ContaId, "ContaId", htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.DropDownList("ContaId", null, htmlAttributes: new { @class = "form-control" })
-                @Html.ValidationMessageFor(model => model.ContaId, "", new { @class = "text-danger" })
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow border-0">
+            <div class="card-header bg-warning text-white py-3">
+                <h4 class="card-title mb-0 fw-bold"><i class="fa-solid fa-pen-to-square me-2"></i> Editar Transação</h4>
             </div>
-        </div>
+            <div class="card-body p-4">
+                @using (Html.BeginForm())
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+                    @Html.HiddenFor(model => model.Id)
+                    
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.ContaId, "Conta Bancária", htmlAttributes: new { @class = "form-label fw-semibold" })
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-building-columns text-muted"></i></span>
+                            @Html.DropDownList("ContaId", null, htmlAttributes: new { @class = "form-select" })
+                        </div>
+                        @Html.ValidationMessageFor(model => model.ContaId, "", new { @class = "text-danger small" })
+                    </div>
 
-        <div class="form-group">
-            @Html.LabelFor(model => model.CategoriaId, "CategoriaId", htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.DropDownList("CategoriaId", null, htmlAttributes: new { @class = "form-control" })
-                @Html.ValidationMessageFor(model => model.CategoriaId, "", new { @class = "text-danger" })
-            </div>
-        </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.CategoriaId, "Categoria", htmlAttributes: new { @class = "form-label fw-semibold" })
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-tag text-muted"></i></span>
+                            @Html.DropDownList("CategoriaId", null, htmlAttributes: new { @class = "form-select" })
+                        </div>
+                        @Html.ValidationMessageFor(model => model.CategoriaId, "", new { @class = "text-danger small" })
+                    </div>
 
-        <div class="form-group">
-            @Html.LabelFor(model => model.Descricao, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.Descricao, new { htmlAttributes = new { @class = "form-control" } })
-                @Html.ValidationMessageFor(model => model.Descricao, "", new { @class = "text-danger" })
-            </div>
-        </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.Descricao, "Descrição", htmlAttributes: new { @class = "form-label fw-semibold" })
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-pen text-muted"></i></span>
+                            @Html.EditorFor(model => model.Descricao, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        @Html.ValidationMessageFor(model => model.Descricao, "", new { @class = "text-danger small" })
+                    </div>
 
-        <div class="form-group">
-            @Html.LabelFor(model => model.Valor, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.Valor, new { htmlAttributes = new { @class = "form-control" } })
-                @Html.ValidationMessageFor(model => model.Valor, "", new { @class = "text-danger" })
-            </div>
-        </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.Valor, "Valor (€)", htmlAttributes: new { @class = "form-label fw-semibold" })
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-euro-sign text-muted"></i></span>
+                            @Html.EditorFor(model => model.Valor, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <span class="text-muted small">Insira sempre valores positivos. O sistema tratará despesas automaticamente.</span>
+                        @Html.ValidationMessageFor(model => model.Valor, "", new { @class = "text-danger d-block small" })
+                    </div>
 
-        <div class="form-group">
-            @Html.LabelFor(model => model.DataTransacao, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.DataTransacao, new { htmlAttributes = new { @class = "form-control" } })
-                @Html.ValidationMessageFor(model => model.DataTransacao, "", new { @class = "text-danger" })
-            </div>
-        </div>
+                    <div class="mb-4">
+                        @Html.LabelFor(model => model.DataTransacao, "Data da Transação", htmlAttributes: new { @class = "form-label fw-semibold" })
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-calendar-days text-muted"></i></span>
+                            @Html.EditorFor(model => model.DataTransacao, new { htmlAttributes = new { @class = "form-control", type = "date" } })
+                        </div>
+                        @Html.ValidationMessageFor(model => model.DataTransacao, "", new { @class = "text-danger small" })
+                    </div>
 
-        <div class="form-group">
-            <div class="col-md-offset-2 col-md-10">
-                <input type="submit" value="Save" class="btn btn-default" />
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <a href="/Transacoes" class="btn btn-light"><i class="fa-solid fa-arrow-left me-1"></i> Voltar</a>
+                        <button type="submit" class="btn btn-warning"><i class="fa-solid fa-floppy-disk me-1"></i> Gravar Alterações</button>
+                    </div>
+                }
             </div>
         </div>
     </div>
-}
-
-<div>
-    @Html.ActionLink("Back to List", "Index")
 </div>
 
 @section Scripts {

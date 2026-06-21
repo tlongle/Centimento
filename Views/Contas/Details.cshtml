@@ -30,20 +30,27 @@
 </div>
 <hr />
 <h4>Transações desta Conta</h4>
-<table class="table">
-    <tr>
-        <th>Descrição</th>
-        <th>Valor</th>
-        <th>Data</th>
-    </tr>
-    @foreach (var item in Model.Transacoes)
-    {
+<table class="table table-striped table-hover align-middle">
+    <thead>
         <tr>
-            <td>@item.Descricao</td>
-            <td>@item.Valor.ToString("C")</td>
-            <td>@item.DataTransacao.ToShortDateString()</td>
+            <th>Descrição</th>
+            <th>Valor</th>
+            <th>Data</th>
         </tr>
-    }
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Transacoes)
+        {
+            var isSalario = string.Equals(item.Categoria?.Nome, "Salário", StringComparison.OrdinalIgnoreCase) || string.Equals(item.Categoria?.Nome, "Salario", StringComparison.OrdinalIgnoreCase);
+            var valorExibido = !isSalario ? -item.Valor : item.Valor;
+            var textClass = !isSalario ? "text-danger fw-bold" : "text-success fw-bold";
+            <tr>
+                <td>@item.Descricao</td>
+                <td class="@textClass">@valorExibido.ToString("C")</td>
+                <td>@item.DataTransacao.ToShortDateString()</td>
+            </tr>
+        }
+    </tbody>
 </table>
 <p>
     @Html.ActionLink("Edit", "Edit", new { id = Model.Id }) |

@@ -3,48 +3,317 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewBag.Title</title>
+    <title>@ViewBag.Title - Centimento</title>
+    <link rel="icon" type="image/png" href="/Centimento.png" />
     @Styles.Render("~/Content/css")
     @Scripts.Render("~/bundles/modernizr")
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootswatch/5.2.3/zephyr/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
+<style>
+    :root {
+        --primary: #41e9d9;
+        --secondary: #42f58b;
+        --bg-dark: #0a0b0d;
+        --bg-sidebar: #101115;
+        --bg-sidebar-hover: #1b1c24;
+        --border-color: #e5e7eb;
+    }
+
+    body {
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: #1a1d20;
+        background-color: #f8fafc;
+    }
+
+    #wrapper {
+        display: flex;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    #sidebar-wrapper {
+        width: 250px;
+        flex-shrink: 0;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        background-color: var(--bg-sidebar) !important;
+        display: flex;
+        flex-direction: column;
+        z-index: 1000;
+        border-right: 1px solid #1c1d24 !important;
+    }
+
+    #sidebar-wrapper .sidebar-heading {
+        white-space: nowrap;
+        border-bottom: 1px solid #1c1d24 !important;
+    }
+
+    #sidebar-wrapper .list-group-item {
+        background-color: transparent !important;
+        border: none;
+        color: #8c8ea3 !important;
+        transition: all 0.15s ease;
+        display: flex;
+        align-items: center;
+        margin-bottom: 4px;
+        font-weight: 500;
+    }
+
+    #sidebar-wrapper .list-group-item:hover {
+        background-color: var(--bg-sidebar-hover) !important;
+        color: #ffffff !important;
+        padding-left: 1.1rem !important;
+    }
+
+    #sidebar-wrapper .list-group-item.active {
+        background-color: rgba(65, 233, 217, 0.08) !important;
+        color: var(--primary) !important;
+        border-left: 3px solid var(--primary);
+        font-weight: 600;
+        padding-left: 1.1rem !important;
+    }
+
+    #sidebar-wrapper .list-group-item i {
+        color: #636578;
+        transition: color 0.15s ease;
+    }
+
+    #sidebar-wrapper .list-group-item.active i,
+    #sidebar-wrapper .list-group-item:hover i {
+        color: var(--primary) !important;
+    }
+
+    #page-content-wrapper {
+        flex-grow: 1;
+        overflow-y: auto;
+        background-color: #f7f9fc;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .top-navbar {
+        background-color: #ffffff;
+        border-bottom: 1px solid #eef0f6;
+    }
+
+    #wrapper.toggled #sidebar-wrapper {
+        width: 75px;
+    }
+
+    #wrapper.toggled #sidebar-wrapper .sidebar-text {
+        opacity: 0;
+        width: 0;
+        display: none;
+    }
+
+    #wrapper.toggled #sidebar-wrapper .sidebar-heading span {
+        display: none;
+    }
+
+    #wrapper.toggled #sidebar-wrapper .sidebar-heading {
+        text-align: center;
+        padding: 1.5rem 0.5rem !important;
+        justify-content: center;
+    }
+
+    #wrapper.toggled #sidebar-wrapper .sidebar-heading img {
+        margin-right: 0 !important;
+    }
+
+    #wrapper.toggled #sidebar-wrapper .list-group-item {
+        justify-content: center;
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+    }
+
+    #wrapper.toggled #sidebar-wrapper .list-group-item:hover {
+        padding-left: 0.5rem !important;
+    }
+
+    #wrapper.toggled #sidebar-wrapper .list-group-item i {
+        margin-right: 0 !important;
+        font-size: 1.2rem;
+    }
+
+    .btn {
+        transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, color 0.15s ease-in-out, box-shadow 0.15s ease-in-out !important;
+        border-radius: 8px;
+        font-weight: 600;
+        transform: none !important;
+        animation: none !important;
+    }
+
+    .btn:hover, .btn:active, .btn:focus {
+        transform: none !important;
+        animation: none !important;
+        box-shadow: none !important;
+    }
+
+    .btn-primary {
+        background-color: #16171f;
+        border-color: #16171f;
+        color: #ffffff;
+    }
+
+    .btn-primary:hover {
+        background-color: #272834;
+        border-color: #272834;
+        color: #ffffff;
+    }
+
+    .text-primary {
+        color: var(--primary) !important;
+    }
+    
+    a {
+        color: #2b2d3d;
+        text-decoration: none;
+        transition: color 0.15s ease;
+    }
+    
+    a:hover {
+        color: var(--primary);
+    }
+    
+    .card-header.bg-primary,
+    .card-header.bg-warning {
+        background-color: var(--bg-sidebar) !important;
+        color: #ffffff !important;
+        border-bottom: 1px solid #1c1d24 !important;
+    }
+    
+    .page-item.active .page-link {
+        background-color: #16171f !important;
+        border-color: #16171f !important;
+        color: #ffffff !important;
+    }
+    .page-link {
+        color: #16171f;
+    }
+    .page-link:hover {
+        color: #272834;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 0 0.25rem rgba(65, 233, 217, 0.15) !important;
+    }
+    
+    .conta-row.active {
+        background-color: rgba(65, 233, 217, 0.08) !important;
+        border-left: 4px solid var(--primary) !important;
+    }
+    .conta-row.active .fw-bold {
+        color: var(--primary) !important;
+    }
+    .conta-row.active i {
+        color: var(--primary) !important;
+    }
+
+    @@media (max-width: 768px) {
+        #sidebar-wrapper {
+            margin-left: -250px;
+        }
+        #wrapper.toggled #sidebar-wrapper {
+            margin-left: 0;
+            width: 250px;
+        }
+        #wrapper.toggled #sidebar-wrapper .sidebar-text {
+            display: inline;
+            opacity: 1;
+            width: auto;
+        }
+        #wrapper.toggled #sidebar-wrapper .sidebar-heading span {
+            display: inline;
+        }
+    }
+</style>
+
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
-        <div class="container">
-            @Html.ActionLink("Centimental", "Index", "Home", new { area = "" }, new { @class = "navbar-brand fw-bold" })
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor01" aria-controls="navbarColor01" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarColor01">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Categorias"><i class="fa-solid fa-tags me-1"></i> Categorias</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Contas"><i class="fa-solid fa-building-columns me-1"></i> Minhas Contas</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Transacoes"><i class="fa-solid fa-money-bill-transfer me-1"></i> Transações</a>
-                    </li>
-                </ul>
-                @Html.Partial("_LoginPartial")
+    <div id="wrapper">
+        <!-- Sidebar -->
+        <div class="bg-dark border-end" id="sidebar-wrapper">
+            <div class="sidebar-heading text-white fw-bold py-4 px-3 fs-5 border-bottom border-secondary mb-3 d-flex align-items-center">
+                <img src="/Centimento.png" alt="Centimento Logo" class="me-2" style="width: 28px; height: 28px; object-fit: contain;" />
+                <span>entimento</span>
+            </div>
+            <div class="list-group list-group-flush px-2 flex-grow-1">
+                <a href="/" class="list-group-item list-group-item-action py-3 px-3 rounded" id="nav-dashboard">
+                    <i class="fa-solid fa-house me-3 fs-5"></i> <span class="sidebar-text">Dashboard</span>
+                </a>
+                <a href="/Categorias" class="list-group-item list-group-item-action py-3 px-3 rounded" id="nav-categorias">
+                    <i class="fa-solid fa-tags me-3 fs-5"></i> <span class="sidebar-text">Categorias</span>
+                </a>
+                <a href="/Contas" class="list-group-item list-group-item-action py-3 px-3 rounded" id="nav-contas">
+                    <i class="fa-solid fa-building-columns me-3 fs-5"></i> <span class="sidebar-text">Minhas Contas</span>
+                </a>
+                <a href="/Contas/MasterDetail" class="list-group-item list-group-item-action py-3 px-3 rounded" id="nav-masterdetail">
+                    <i class="fa-solid fa-layer-group me-3 fs-5"></i> <span class="sidebar-text">Master-Detail</span>
+                </a>
+                <a href="/Transacoes" class="list-group-item list-group-item-action py-3 px-3 rounded" id="nav-transacoes">
+                    <i class="fa-solid fa-money-bill-transfer me-3 fs-5"></i> <span class="sidebar-text">Transações</span>
+                </a>
+            </div>
+            
+            <div class="text-center text-muted py-3 border-top border-secondary small">
+                <p class="mb-0"><i class="fa-solid fa-wallet"></i> <span class="sidebar-text">&copy; @DateTime.Now.Year - TI3</span></p>
             </div>
         </div>
-    </nav>
-    <div class="container body-content pb-5">
-        <div class="bg-white p-4 rounded shadow-sm">
-            @RenderBody()
-        </div>
+        <!-- /#sidebar-wrapper -->
 
-        <footer class="text-center mt-4 text-muted">
-            <p><i class="fa-solid fa-wallet"></i> &copy; @DateTime.Now.Year - Desenvolvido para TI3</p>
-        </footer>
+        <!-- Page Content -->
+        <div id="page-content-wrapper">
+            <!-- Top bar -->
+            <nav class="navbar navbar-expand-lg top-navbar shadow-sm px-3 py-2 mb-4">
+                <div class="container-fluid p-0">
+                    <button class="btn btn-outline-secondary border-0 btn-sm" id="sidebarToggle">
+                        <i class="fa-solid fa-bars fs-5"></i>
+                    </button>
+                    <div class="ms-auto">
+                        @Html.Partial("_LoginPartial")
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Container do body principal -->
+            <div class="container-fluid px-4 pb-5">
+                <div class="bg-white p-4 rounded shadow-sm border">
+                    @RenderBody()
+                </div>
+            </div>
+        </div>
     </div>
 
     @Scripts.Render("~/bundles/jquery")
     @Scripts.Render("~/bundles/bootstrap")
+    
+    <script>
+        $(document).ready(function () {
+            // Toggle da Sidebar
+            $("#sidebarToggle").click(function (e) {
+                e.preventDefault();
+                $("#wrapper").toggleClass("toggled");
+            });
+
+            // Adicionar active state baseado no URL
+            var path = window.location.pathname;
+            if (path === "/" || path === "/Home/Index" || path === "/Home") {
+                $("#nav-dashboard").addClass("active");
+            } else if (path.startsWith("/Categorias")) {
+                $("#nav-categorias").addClass("active");
+            } else if (path.startsWith("/Contas/MasterDetail")) {
+                $("#nav-masterdetail").addClass("active");
+            } else if (path.startsWith("/Contas")) {
+                $("#nav-contas").addClass("active");
+            } else if (path.startsWith("/Transacoes")) {
+                $("#nav-transacoes").addClass("active");
+            }
+        });
+    </script>
     @RenderSection("scripts", required: false)
 </body>
 </html>
